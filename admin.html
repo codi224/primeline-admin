@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plumber Admin — Primeline</title>
- <link rel="icon" type="image/png" sizes="512x512" href="favicon-admin-512.png">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-admin-32.png">
-<link rel="apple-touch-icon" sizes="180x180" href="favicon-admin-180.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
   <link rel="stylesheet" href="admin.css">
+   <link rel="icon" type="image/png" sizes="512x512" href="favicon-admin-512.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-admin-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="favicon-admin-180.png">
 </head>
 <body>
 
@@ -118,46 +118,48 @@
           <div class="section-header">
             <div><div class="section-title">Projects</div><div class="section-sub">Create and update client projects</div></div>
           </div>
-          <div class="card">
-            <div class="card-title"><i class="fas fa-plus-circle"></i> New / Update Project</div>
-            <div class="form-grid">
-              <div class="form-group full">
-                <label class="form-label">Client UID <span style="color:rgba(230,190,12,0.6);font-size:0.7rem;">(select from Clients tab first)</span></label>
-                <input class="form-input" id="projUID" placeholder="Client UID auto-fills after selection" readonly style="opacity:0.6;">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Project Title</label>
-                <input class="form-input" id="projTitle" placeholder="e.g. Bathroom Refit — Karen">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Location</label>
-                <input class="form-input" id="projLocation" placeholder="e.g. Karen, Nairobi">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Status</label>
-                <select class="form-select" id="projStatus">
-                  <option value="pending">Pending</option>
-                  <option value="active">Active</option>
-                  <option value="completed">Completed</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label class="form-label">Start Date</label>
-                <input class="form-input" id="projStart" type="date">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Current Phase</label>
-                <input class="form-input" id="projPhase" placeholder="e.g. Pipe installation">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Progress — <span id="progVal">0</span>%</label>
-                <input type="range" id="projProgress" min="0" max="100" value="0" oninput="document.getElementById('progVal').textContent=this.value; document.getElementById('progBar').style.width=this.value+'%'">
-                <div class="progress-bar"><div class="progress-fill" id="progBar" style="width:0%"></div></div>
-              </div>
-            </div>
-            <button class="form-submit" onclick="saveProject()"><i class="fas fa-save" style="margin-right:8px;"></i>Save Project</button>
-          </div>
-          <div class="card">
+         <div class="card" id="projFormCard">
+  <div class="card-title" id="projFormTitle"><i class="fas fa-plus-circle"></i> New / Update Project</div>
+  <div class="form-grid">
+    <div class="form-group full">
+      <label class="form-label">Client UID <span class="form-label-note">(select from Clients tab first)</span></label>
+      <input class="form-input" id="projUID" placeholder="Client UID auto-fills after selection" readonly>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Project Title</label>
+      <input class="form-input" id="projTitle" placeholder="e.g. Bathroom Refit — Karen">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Location</label>
+      <input class="form-input" id="projLocation" placeholder="e.g. Karen, Nairobi">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <select class="form-select" id="projStatus">
+        <option value="pending">Pending</option>
+        <option value="active">Active</option>
+        <option value="completed">Completed</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Start Date</label>
+      <input class="form-input" id="projStart" type="date">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Current Phase</label>
+      <input class="form-input" id="projPhase" placeholder="e.g. Pipe installation">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Progress — <span id="progVal">0</span>%</label>
+      <input type="range" id="projProgress" min="0" max="100" value="0" oninput="document.getElementById('progVal').textContent=this.value; document.getElementById('progBar').style.width=this.value+'%'">
+      <div class="progress-bar"><div class="progress-fill" id="progBar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="form-actions">
+    <button class="form-submit" id="projSaveBtn" onclick="saveProject()"><i class="fas fa-save"></i> Save Project</button>
+    <button class="btn outline form-cancel" id="projCancelBtn" onclick="cancelEditProject()" style="display:none;"><i class="fas fa-times"></i> Cancel</button>
+  </div>
+</div>
             <div class="card-title"><i class="fas fa-list"></i> All Projects</div>
             <div id="projectsTable"><div class="spinner"></div></div>
           </div>
@@ -251,77 +253,114 @@
             <div id="invoicesTable"><div class="spinner"></div></div>
           </div>
         </div>
+<!-- PROGRESS PHOTOS --><div class="panel" id="panel-photos">
+  <div class="section-header">
+    <div><div class="section-title">Progress Photos</div><div class="section-sub">Upload photos directly to the client's dashboard</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-images"></i> Upload Photo</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">Client UID <span class="form-label-note">(select from Clients tab first)</span></label>
+        <input class="form-input" id="photoUID" placeholder="Auto-fills from Clients tab" readonly>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Caption</label>
+        <input class="form-input" id="photoCaption" placeholder="e.g. Pipework complete — day 3">
+      </div>
+      <div class="form-group full">
+        <label class="form-label">Photo</label>
+        <div class="drop-zone" id="photoDropZone" onclick="document.getElementById('photoFileInput').click()">
+          <div id="photoDropContent">
+            <i class="fas fa-cloud-upload-alt drop-zone-icon"></i>
+            <div class="drop-zone-label">Click to choose a photo</div>
+            <div class="drop-zone-hint">JPG, PNG, WEBP supported</div>
+          </div>
+          <img class="photo-preview-img" id="photoPreview" src="" alt="Preview">
+        </div>
+        <input type="file" id="photoFileInput" accept="image/*" style="display:none;" onchange="handlePhotoSelect(event)">
+      </div>
+    </div>
+    <div class="upload-progress" id="photoUploadProgress">
+      <div class="upload-progress-header">
+        <span class="upload-progress-label">Uploading...</span>
+        <span class="upload-progress-pct" id="photoProgressPct">0%</span>
+      </div>
+      <div class="upload-progress-track">
+        <div class="upload-progress-fill" id="photoProgressBar"></div>
+      </div>
+    </div>
+    <button class="form-submit" id="photoUploadBtn" onclick="uploadAndSavePhoto()">
+      <i class="fas fa-upload"></i> Upload Photo
+    </button>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-images"></i> Uploaded Photos</div>
+    <div id="photosTable"><div class="spinner"></div></div>
+  </div>
+</div>
 
-        <!-- PROGRESS PHOTOS -->
-        <div class="panel" id="panel-photos">
-          <div class="section-header">
-            <div><div class="section-title">Progress Photos</div><div class="section-sub">Add photo links that appear on the client's dashboard</div></div>
+        <!-- DOCUMENTS --><div class="panel" id="panel-documents">
+  <div class="section-header">
+    <div><div class="section-title">Documents</div><div class="section-sub">Upload certificates, warranties, and permits for clients</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-upload"></i> Upload Document</div>
+    <div class="form-grid">
+      <div class="form-group full">
+        <label class="form-label">Client UID <span class="form-label-note">(select from Clients tab first)</span></label>
+        <input class="form-input" id="docUID" placeholder="Auto-fills from Clients tab" readonly>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Document Name</label>
+        <input class="form-input" id="docName" placeholder="e.g. Completion Certificate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Document Type</label>
+        <select class="form-select" id="docType">
+          <option value="pdf">PDF</option>
+          <option value="doc">Word Doc</option>
+          <option value="image">Image</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group full">
+        <label class="form-label">File</label>
+        <div class="drop-zone" id="docDropZone" onclick="document.getElementById('docFileInput').click()">
+          <div id="docDropContent">
+            <i class="fas fa-file-upload drop-zone-icon"></i>
+            <div class="drop-zone-label">Click to choose a file</div>
+            <div class="drop-zone-hint">PDF, Word, images and more</div>
           </div>
-          <div class="card">
-            <div class="card-title"><i class="fas fa-images"></i> Add Photo</div>
-            <div class="form-grid">
-              <div class="form-group full">
-                <label class="form-label">Client UID</label>
-                <input class="form-input" id="photoUID" placeholder="Auto-fills from Clients tab" readonly style="opacity:0.6;">
-              </div>
-              <div class="form-group full">
-                <label class="form-label">Caption</label>
-                <input class="form-input" id="photoCaption" placeholder="e.g. Pipework complete — day 3">
-              </div>
-              <div class="form-group full">
-                <label class="form-label">Photo URL</label>
-                <input class="form-input" id="photoURL" placeholder="Paste image link (Google Drive, Dropbox, Imgur, etc.)">
-                <small style="color:rgba(203,213,224,0.35);font-size:0.72rem;margin-top:6px;display:block;">
-                  <i class="fas fa-info-circle" style="color:rgba(61,133,198,0.6);margin-right:4px;"></i>
-                  Free options: Upload to <a href="https://imgbb.com" target="_blank" style="color:var(--accent-yellow);">ImgBB.com</a> or share from Google Drive then paste the link here.
-                </small>
-              </div>
+          <div class="drop-zone-selected" id="docSelectedFile">
+            <i class="fas fa-file-check drop-zone-selected-icon"></i>
+            <div>
+              <div class="drop-zone-filename" id="docFileName"></div>
+              <div class="drop-zone-filesize" id="docFileSize"></div>
             </div>
-            <button class="form-submit" onclick="savePhoto()"><i class="fas fa-plus" style="margin-right:8px;"></i>Add Photo</button>
-          </div>
-          <div class="card">
-            <div class="card-title"><i class="fas fa-images"></i> Uploaded Photos</div>
-            <div id="photosTable"><div class="spinner"></div></div>
           </div>
         </div>
-
-        <!-- DOCUMENTS -->
-        <div class="panel" id="panel-documents">
-          <div class="section-header">
-            <div><div class="section-title">Documents</div><div class="section-sub">Upload certificates, warranties, and permits for clients</div></div>
-          </div>
-          <div class="card">
-            <div class="card-title"><i class="fas fa-upload"></i> Upload Document</div>
-            <div class="form-grid">
-              <div class="form-group full">
-                <label class="form-label">Client UID</label>
-                <input class="form-input" id="docUID" placeholder="Auto-fills from Clients tab" readonly style="opacity:0.6;">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Document Name</label>
-                <input class="form-input" id="docName" placeholder="e.g. Completion Certificate">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Document Type</label>
-                <select class="form-select" id="docType">
-                  <option value="pdf">PDF</option>
-                  <option value="doc">Word Doc</option>
-                  <option value="image">Image</option>
-                  <option value="other">Other</option>
-                </select>
-              </div>
-              <div class="form-group full">
-                <label class="form-label">Document URL</label>
-                <input class="form-input" id="docURL" placeholder="Paste document URL from Firebase Storage or Google Drive">
-              </div>
-            </div>
-            <button class="form-submit" onclick="saveDocument()"><i class="fas fa-save" style="margin-right:8px;"></i>Save Document</button>
-          </div>
-          <div class="card">
-            <div class="card-title"><i class="fas fa-list"></i> Uploaded Documents</div>
-            <div id="docsTable"><div class="spinner"></div></div>
-          </div>
-        </div>
+        <input type="file" id="docFileInput" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,.txt" style="display:none;" onchange="handleDocSelect(event)">
+      </div>
+    </div>
+    <div class="upload-progress" id="docUploadProgress">
+      <div class="upload-progress-header">
+        <span class="upload-progress-label">Uploading...</span>
+        <span class="upload-progress-pct" id="docProgressPct">0%</span>
+      </div>
+      <div class="upload-progress-track">
+        <div class="upload-progress-fill" id="docProgressBar"></div>
+      </div>
+    </div>
+    <button class="form-submit" id="docUploadBtn" onclick="uploadAndSaveDoc()">
+      <i class="fas fa-save"></i> Upload Document
+    </button>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="fas fa-list"></i> Uploaded Documents</div>
+    <div id="docsTable"><div class="spinner"></div></div>
+  </div>
+</div>
 
         <!-- MESSAGES -->
         <div class="panel" id="panel-messages">
@@ -439,7 +478,7 @@
   import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
   import {
     getFirestore, collection, doc, addDoc, setDoc, getDocs,
-    query, where, orderBy, onSnapshot, serverTimestamp, updateDoc, getDoc
+    query, where, orderBy, onSnapshot, serverTimestamp, updateDoc, getDoc, deleteDoc
   } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -592,32 +631,107 @@
   };
 
   // ── PROJECTS ──
-  window.saveProject = async function() {
-    const uid = document.getElementById('projUID').value.trim();
+window.saveProject = async function() {
+  const uid      = document.getElementById('projUID').value.trim();
+  const title    = document.getElementById('projTitle').value.trim();
+  const location = document.getElementById('projLocation').value.trim();
+  const status   = document.getElementById('projStatus').value;
+  const startDate= document.getElementById('projStart').value;
+  const phase    = document.getElementById('projPhase').value.trim();
+  const progress = parseInt(document.getElementById('projProgress').value);
+
+  if (!title) { toast('Please enter a project title', true); return; }
+
+  if (editingProjectId) {
+    // Update existing
+    await updateDoc(doc(db,'projects', editingProjectId), {
+      title, location, status, startDate, phase, progress
+    });
+    toast('Project updated successfully');
+    cancelEditProject();
+  } else {
+    // Create new
     if (!uid) { toast('Select a client first from the Clients tab', true); return; }
-    const title    = document.getElementById('projTitle').value.trim();
-    const location = document.getElementById('projLocation').value.trim();
-    const status   = document.getElementById('projStatus').value;
-    const startDate= document.getElementById('projStart').value;
-    const phase    = document.getElementById('projPhase').value.trim();
-    const progress = parseInt(document.getElementById('projProgress').value);
-    if (!title) { toast('Please enter a project title', true); return; }
-    await addDoc(collection(db,'projects'), { uid, title, location, status, startDate, phase, progress, createdAt: serverTimestamp() });
+    await addDoc(collection(db,'projects'), {
+      uid, title, location, status, startDate, phase, progress, createdAt: serverTimestamp()
+    });
     toast('Project saved successfully');
-    loadProjectsTable();
     document.getElementById('projTitle').value = '';
     document.getElementById('projPhase').value = '';
-  };
-
-  async function loadProjectsTable() {
-    const snap = await getDocs(query(collection(db,'projects')));
-    const el = document.getElementById('projectsTable');
-    if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-hard-hat"></i><p>No projects yet.</p></div>'; return; }
-    el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Title</th><th>Location</th><th>Status</th><th>Progress</th><th>Phase</th></tr></thead><tbody>
-      ${snap.docs.map(d => { const p=d.data(); return `<tr><td style="font-weight:600;color:#fff;">${p.title||'—'}</td><td>${p.location||'—'}</td><td><span class="badge ${p.status||'pending'}">${(p.status||'pending').toUpperCase()}</span></td><td><div style="width:80px;background:rgba(61,133,198,0.1);border-radius:3px;height:5px;"><div style="width:${p.progress||0}%;height:100%;background:linear-gradient(90deg,#3d85c6,#e6be0c);border-radius:3px;"></div></div><small style="color:rgba(203,213,224,0.4);font-size:0.7rem;">${p.progress||0}%</small></td><td>${p.phase||'—'}</td></tr>`; }).join('')}
-    </tbody></table></div>`;
   }
 
+  loadProjectsTable();
+};
+async function loadProjectsTable() {
+  const snap = await getDocs(query(collection(db,'projects')));
+  const el = document.getElementById('projectsTable');
+  if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-hard-hat"></i><p>No projects yet.</p></div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Title</th><th>Location</th><th>Status</th><th>Progress</th><th>Phase</th><th>Actions</th></tr></thead><tbody>
+    ${snap.docs.map(d => {
+      const p = d.data();
+      return `
+        <tr>
+          <td class="proj-title-cell">${p.title||'—'}</td>
+          <td>${p.location||'—'}</td>
+          <td><span class="badge ${p.status||'pending'}">${(p.status||'pending').toUpperCase()}</span></td>
+          <td>
+            <div class="progress-bar"><div class="progress-fill" style="width:${p.progress||0}%"></div></div>
+            <small class="progress-label">${p.progress||0}%</small>
+          </td>
+          <td>${p.phase||'—'}</td>
+          <td class="table-actions">
+            <button class="btn yellow sm" onclick="editProject('${d.id}')"><i class="fas fa-pen"></i> Edit</button>
+            <button class="btn blue sm" onclick="toggleProjectPhotos('${d.id}','${p.uid||''}','${(p.title||'').replace(/'/g,"\\'")}')"><i class="fas fa-images"></i> Photos</button>
+            <button class="btn red sm" onclick="confirmDelete('${d.id}','projects','${(p.title||'this project').replace(/'/g,"\\'")}')"><i class="fas fa-trash-alt"></i> Delete</button>
+          </td>
+        </tr>
+        <tr class="project-photos-row" id="photos-row-${d.id}" style="display:none;">
+          <td colspan="6" class="project-photos-cell">
+            <div class="project-photos-panel" id="photos-panel-${d.id}">
+              <div class="project-photos-header">
+                <span class="project-photos-title"><i class="fas fa-images"></i> Progress Photos — ${p.title||'Project'}</span>
+                <button class="btn outline sm" onclick="toggleProjectPhotos('${d.id}','${p.uid||''}','${(p.title||'').replace(/'/g,"\\'")}')"><i class="fas fa-times"></i> Close</button>
+              </div>
+
+              <div class="project-photos-upload">
+                <div class="form-group">
+                  <label class="form-label">Caption</label>
+                  <input class="form-input" id="proj-photo-caption-${d.id}" placeholder="e.g. Pipework complete — day 3">
+                </div>
+                <div class="drop-zone" id="proj-photo-zone-${d.id}" onclick="document.getElementById('proj-photo-input-${d.id}').click()">
+                  <div id="proj-photo-drop-content-${d.id}">
+                    <i class="fas fa-cloud-upload-alt drop-zone-icon"></i>
+                    <div class="drop-zone-label">Click to choose a photo</div>
+                    <div class="drop-zone-hint">JPG, PNG, WEBP supported</div>
+                  </div>
+                  <img class="photo-preview-img" id="proj-photo-preview-${d.id}" src="" alt="Preview">
+                </div>
+                <input type="file" id="proj-photo-input-${d.id}" accept="image/*" style="display:none;" onchange="handleProjectPhotoSelect(event,'${d.id}')">
+
+                <div class="upload-progress" id="proj-photo-progress-${d.id}">
+                  <div class="upload-progress-header">
+                    <span class="upload-progress-label">Uploading...</span>
+                    <span class="upload-progress-pct" id="proj-photo-pct-${d.id}">0%</span>
+                  </div>
+                  <div class="upload-progress-track">
+                    <div class="upload-progress-fill" id="proj-photo-bar-${d.id}"></div>
+                  </div>
+                </div>
+
+                <button class="form-submit" id="proj-photo-btn-${d.id}" onclick="uploadProjectPhoto('${d.id}','${p.uid||''}')">
+                  <i class="fas fa-upload"></i> Upload Photo
+                </button>
+              </div>
+
+              <div class="project-photos-grid" id="proj-photos-grid-${d.id}">
+                <div class="spinner"></div>
+              </div>
+            </div>
+          </td>
+        </tr>`;
+    }).join('')}
+  </tbody></table></div>`;
+}
   // ── QUOTATIONS ──
   window.addQuoteLine = function() {
     const div = document.createElement('div');
@@ -682,29 +796,29 @@
       </div>`;
     document.getElementById('quoteTotal').textContent = 'KSh 0';
   };
-
-  async function loadQuotesTable() {
-    const snap = await getDocs(query(collection(db,'quotes')));
-    const el = document.getElementById('quotesTable');
-    if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-file-invoice"></i><p>No quotes sent yet.</p></div>'; return; }
-    const sorted = snap.docs.sort((a,b) => (b.data().createdAt?.seconds||0) - (a.data().createdAt?.seconds||0));
-    el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Sent To</th><th>Title</th><th>Project</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th></tr></thead><tbody>
-      ${sorted.map(d => {
-        const q = d.data();
-        const total = (q.items||[]).reduce((s,i) => s+(i.price||0), 0);
-        const count = (q.items||[]).length;
-        return `<tr>
-          <td style="color:#7bbde8;font-weight:600;">${q.clientEmail||'—'}</td>
-          <td style="font-weight:600;color:#fff;">${q.title||'—'}</td>
-          <td>${q.projectName||'—'}</td>
-          <td style="color:rgba(203,213,224,0.6);">${count} item${count !== 1 ? 's' : ''}</td>
-          <td style="color:var(--accent-yellow);font-weight:600;">KSh ${total.toLocaleString()}</td>
-          <td>${q.date||'—'}</td>
-          <td><span class="badge ${q.status||'awaiting'}">${(q.status||'awaiting').toUpperCase()}</span></td>
-        </tr>`;
-      }).join('')}
-    </tbody></table></div>`;
-  }
+async function loadQuotesTable() {
+  const snap = await getDocs(query(collection(db,'quotes')));
+  const el = document.getElementById('quotesTable');
+  if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-file-invoice"></i><p>No quotes sent yet.</p></div>'; return; }
+  const sorted = snap.docs.sort((a,b) => (b.data().createdAt?.seconds||0) - (a.data().createdAt?.seconds||0));
+  el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Sent To</th><th>Title</th><th>Project</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${sorted.map(d => {
+      const q = d.data();
+      const total = (q.items||[]).reduce((s,i) => s+(i.price||0), 0);
+      const count = (q.items||[]).length;
+      return `<tr>
+        <td style="color:#7bbde8;font-weight:600;">${q.clientEmail||'—'}</td>
+        <td style="font-weight:600;color:#fff;">${q.title||'—'}</td>
+        <td>${q.projectName||'—'}</td>
+        <td style="color:rgba(203,213,224,0.6);">${count} item${count !== 1 ? 's' : ''}</td>
+        <td style="color:var(--accent-yellow);font-weight:600;">KSh ${total.toLocaleString()}</td>
+        <td>${q.date||'—'}</td>
+        <td><span class="badge ${q.status||'awaiting'}">${(q.status||'awaiting').toUpperCase()}</span></td>
+        <td><button class="btn red sm" onclick="confirmDelete('${d.id}','quotes','${(q.title||'this quote').replace(/'/g,"\\'")}')"><i class="fas fa-trash-alt"></i> Delete</button></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table></div>`;
+}
 
   // ── INVOICES ──
   window.saveInvoice = async function() {
@@ -724,15 +838,27 @@
     document.getElementById('invAmount').value = '';
   };
 
-  async function loadInvoicesTable() {
-    const snap = await getDocs(query(collection(db,'invoices')));
-    const el = document.getElementById('invoicesTable');
-    if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-receipt"></i><p>No invoices yet.</p></div>'; return; }
-    el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Invoice #</th><th>Description</th><th>Amount</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody>
-      ${snap.docs.map(d => { const i=d.data(); return `<tr><td style="color:var(--accent-yellow);font-weight:600;">${i.invoiceNo||'—'}</td><td>${i.description||'—'}</td><td>KSh ${(i.amount||0).toLocaleString()}</td><td>${i.dueDate||'—'}</td><td><span class="badge ${i.status||'unpaid'}">${(i.status||'unpaid').toUpperCase()}</span></td><td>${i.status!=='paid'?`<button class="btn green sm" onclick="markPaid('${d.id}')"><i class="fas fa-check"></i> Paid</button>`:''}</td></tr>`; }).join('')}
-    </tbody></table></div>`;
-  }
-
+ async function loadInvoicesTable() {
+  const snap = await getDocs(query(collection(db,'invoices')));
+  const el = document.getElementById('invoicesTable');
+  if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-receipt"></i><p>No invoices yet.</p></div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Invoice #</th><th>Description</th><th>Amount</th><th>Due</th><th>Status</th><th>Action</th></tr></thead><tbody>
+    ${snap.docs.map(d => { 
+      const i = d.data(); 
+      return `<tr>
+        <td style="color:var(--accent-yellow);font-weight:600;">${i.invoiceNo||'—'}</td>
+        <td>${i.description||'—'}</td>
+        <td>KSh ${(i.amount||0).toLocaleString()}</td>
+        <td>${i.dueDate||'—'}</td>
+        <td><span class="badge ${i.status||'unpaid'}">${(i.status||'unpaid').toUpperCase()}</span></td>
+        <td style="display:flex;gap:8px;align-items:center;">
+          ${i.status!=='paid'?`<button class="btn green sm" onclick="markPaid('${d.id}')"><i class="fas fa-check"></i> Paid</button>`:''}
+          <button class="btn red sm" onclick="confirmDelete('${d.id}','invoices','Invoice ${(i.invoiceNo||'').replace(/'/g,"\\'")}')"><i class="fas fa-trash-alt"></i> Delete</button>
+        </td>
+      </tr>`;
+    }).join('')}
+  </tbody></table></div>`;
+}
   window.markPaid = async function(id) {
     await updateDoc(doc(db,'invoices',id), { status:'paid' });
     toast('Invoice marked as paid');
@@ -740,55 +866,240 @@
   };
 
   // ── PHOTOS ──
-  window.savePhoto = async function() {
-    const uid     = document.getElementById('photoUID').value.trim();
-    const url     = document.getElementById('photoURL').value.trim();
-    const caption = document.getElementById('photoCaption').value.trim();
-    if (!uid) { toast('Select a client first', true); return; }
-    if (!url) { toast('Please paste a photo URL', true); return; }
-    const date = new Date().toLocaleDateString('en-KE', {day:'numeric', month:'short', year:'numeric'});
-    await addDoc(collection(db,'photos'), { uid, url, caption, uploadDate: date, createdAt: serverTimestamp() });
-    toast('Photo added to client dashboard');
+ let selectedPhotoFile = null;
+
+window.handlePhotoSelect = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  selectedPhotoFile = file;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('photoPreview');
+    const content = document.getElementById('photoDropContent');
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    content.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+
+  const zone = document.getElementById('photoDropZone');
+  zone.style.borderColor = 'rgba(230,190,12,0.4)';
+  zone.style.background = 'rgba(230,190,12,0.04)';
+};
+
+window.uploadAndSavePhoto = async function() {
+  const uid     = document.getElementById('photoUID').value.trim();
+  const caption = document.getElementById('photoCaption').value.trim();
+
+  if (!uid)              { toast('Select a client first', true); return; }
+  if (!selectedPhotoFile){ toast('Please choose a photo to upload', true); return; }
+
+  const btn = document.getElementById('photoUploadBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Uploading...';
+
+  document.getElementById('photoUploadProgress').style.display = 'block';
+
+  try {
+    const formData = new FormData();
+    formData.append('file', selectedPhotoFile);
+    formData.append('upload_preset', 'primeline_docs');
+    formData.append('folder', 'primeline/photos');
+
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        document.getElementById('photoProgressBar').style.width = pct + '%';
+        document.getElementById('photoProgressPct').textContent = pct + '%';
+      }
+    };
+
+    const url = await new Promise((resolve, reject) => {
+      xhr.open('POST', 'https://api.cloudinary.com/v1_1/dz9xhjakt/image/upload');
+      xhr.onload = () => {
+        const res = JSON.parse(xhr.responseText);
+        if (res.secure_url) resolve(res.secure_url);
+        else reject(new Error('Upload failed'));
+      };
+      xhr.onerror = () => reject(new Error('Network error'));
+      xhr.send(formData);
+    });
+
+    const date = new Date().toLocaleDateString('en-KE', { day:'numeric', month:'short', year:'numeric' });
+    await addDoc(collection(db,'photos'), {
+      uid, url, caption, uploadDate: date, createdAt: serverTimestamp()
+    });
+
+    toast('Photo uploaded successfully');
     loadPhotosTable();
-    document.getElementById('photoURL').value = '';
+
+    // Reset form
+    selectedPhotoFile = null;
     document.getElementById('photoCaption').value = '';
-  };
+    document.getElementById('photoFileInput').value = '';
+    document.getElementById('photoPreview').style.display = 'none';
+    document.getElementById('photoDropContent').style.display = 'block';
+    document.getElementById('photoUploadProgress').style.display = 'none';
+    document.getElementById('photoProgressBar').style.width = '0%';
+    document.getElementById('photoProgressPct').textContent = '0%';
+    const zone = document.getElementById('photoDropZone');
+    zone.style.borderColor = 'rgba(61,133,198,0.25)';
+    zone.style.background = 'rgba(61,133,198,0.03)';
 
-  async function loadPhotosTable() {
-    const snap = await getDocs(query(collection(db,'photos')));
-    const el = document.getElementById('photosTable');
-    if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-images"></i><p>No photos uploaded yet.</p></div>'; return; }
-    el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Preview</th><th>Caption</th><th>Date</th></tr></thead><tbody>
-      ${snap.docs.map(d => { const p=d.data(); return `<tr><td><img src="${p.url}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" onerror="this.style.display='none'"></td><td>${p.caption||'—'}</td><td>${p.uploadDate||'—'}</td></tr>`; }).join('')}
-    </tbody></table></div>`;
+  } catch(e) {
+    toast('Upload failed — please try again', true);
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-upload" style="margin-right:8px;"></i>Upload Photo';
   }
-
+};
+async function loadPhotosTable() {
+  const snap = await getDocs(query(collection(db,'photos')));
+  const el = document.getElementById('photosTable');
+  if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-images"></i><p>No photos uploaded yet.</p></div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Preview</th><th>Caption</th><th>Date</th><th>Action</th></tr></thead><tbody>
+    ${snap.docs.map(d => { 
+      const p = d.data(); 
+      return `<tr>
+        <td><img src="${p.url}" style="width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid var(--border);" onerror="this.style.display='none'"></td>
+        <td>${p.caption||'—'}</td>
+        <td>${p.uploadDate||'—'}</td>
+        <td><button class="btn red sm" onclick="confirmDelete('${d.id}','photos','${(p.caption||'this photo').replace(/'/g,"\\'")}')"><i class="fas fa-trash-alt"></i> Delete</button></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table></div>`;
+}
   // ── DOCUMENTS ──
-  window.saveDocument = async function() {
-    const uid  = document.getElementById('docUID').value.trim();
-    const name = document.getElementById('docName').value.trim();
-    const type = document.getElementById('docType').value;
-    const url  = document.getElementById('docURL').value.trim();
-    if (!uid)  { toast('Select a client first', true); return; }
-    if (!name) { toast('Enter a document name', true); return; }
-    if (!url)  { toast('Paste a document URL', true); return; }
-    const uploadDate = new Date().toLocaleDateString('en-KE', {day:'numeric',month:'short',year:'numeric'});
-    await addDoc(collection(db,'documents'), { uid, name, type, url, uploadDate, createdAt: serverTimestamp() });
-    toast('Document saved to client vault');
-    loadDocsTable();
-    document.getElementById('docName').value = '';
-    document.getElementById('docURL').value = '';
-  };
+let selectedDocFile = null;
 
-  async function loadDocsTable() {
-    const snap = await getDocs(query(collection(db,'documents')));
-    const el = document.getElementById('docsTable');
-    if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-folder"></i><p>No documents yet.</p></div>'; return; }
-    el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Link</th></tr></thead><tbody>
-      ${snap.docs.map(d => { const f=d.data(); return `<tr><td style="font-weight:600;color:#fff;">${f.name||'—'}</td><td>${(f.type||'—').toUpperCase()}</td><td>${f.uploadDate||'—'}</td><td><a href="${f.url}" target="_blank" class="btn outline sm"><i class="fas fa-external-link-alt"></i> Open</a></td></tr>`; }).join('')}
-    </tbody></table></div>`;
+window.handleDocSelect = function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  selectedDocFile = file;
+
+  const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+  document.getElementById('docFileName').textContent = file.name;
+  document.getElementById('docFileSize').textContent = sizeMB + ' MB';
+  document.getElementById('docDropContent').style.display = 'none';
+  document.getElementById('docSelectedFile').style.display = 'flex';
+
+  const zone = document.getElementById('docDropZone');
+  zone.style.borderColor = 'rgba(230,190,12,0.4)';
+  zone.style.background = 'rgba(230,190,12,0.04)';
+
+  // Auto-fill document name if empty
+  const nameInput = document.getElementById('docName');
+  if (!nameInput.value.trim()) {
+    nameInput.value = file.name.replace(/\.[^/.]+$/, '');
   }
 
+  // Auto-select document type based on file extension
+  const ext = file.name.split('.').pop().toLowerCase();
+  const typeSelect = document.getElementById('docType');
+  if (ext === 'pdf') typeSelect.value = 'pdf';
+  else if (['doc','docx'].includes(ext)) typeSelect.value = 'doc';
+  else if (['jpg','jpeg','png','webp'].includes(ext)) typeSelect.value = 'image';
+  else typeSelect.value = 'other';
+};
+
+window.uploadAndSaveDoc = async function() {
+  const uid  = document.getElementById('docUID').value.trim();
+  const name = document.getElementById('docName').value.trim();
+  const type = document.getElementById('docType').value;
+
+  if (!uid)           { toast('Select a client first', true); return; }
+  if (!selectedDocFile){ toast('Please choose a file to upload', true); return; }
+  if (!name)          { toast('Enter a document name', true); return; }
+
+  const btn = document.getElementById('docUploadBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right:8px;"></i>Uploading...';
+
+  document.getElementById('docUploadProgress').style.display = 'block';
+
+  try {
+    const formData = new FormData();
+    formData.append('file', selectedDocFile);
+    formData.append('upload_preset', 'primeline_docs');
+    formData.append('folder', 'primeline/documents');
+
+    // Cloudinary uses 'raw' resource type for non-image files
+    const ext = selectedDocFile.name.split('.').pop().toLowerCase();
+    const isImage = ['jpg','jpeg','png','webp','gif'].includes(ext);
+    const resourceType = isImage ? 'image' : 'raw';
+
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        document.getElementById('docProgressBar').style.width = pct + '%';
+        document.getElementById('docProgressPct').textContent = pct + '%';
+      }
+    };
+
+    const url = await new Promise((resolve, reject) => {
+      xhr.open('POST', `https://api.cloudinary.com/v1_1/dz9xhjakt/${resourceType}/upload`);
+      xhr.onload = () => {
+        const res = JSON.parse(xhr.responseText);
+        if (res.secure_url) resolve(res.secure_url);
+        else reject(new Error(res.error?.message || 'Upload failed'));
+      };
+      xhr.onerror = () => reject(new Error('Network error'));
+      xhr.send(formData);
+    });
+
+    const uploadDate = new Date().toLocaleDateString('en-KE', { day:'numeric', month:'short', year:'numeric' });
+    await addDoc(collection(db,'documents'), {
+      uid, name, type, url, uploadDate, createdAt: serverTimestamp()
+    });
+
+    toast('Document uploaded successfully');
+    loadDocsTable();
+
+    // Reset form
+    selectedDocFile = null;
+    document.getElementById('docName').value = '';
+    document.getElementById('docFileInput').value = '';
+    document.getElementById('docDropContent').style.display = 'block';
+    document.getElementById('docSelectedFile').style.display = 'none';
+    document.getElementById('docUploadProgress').style.display = 'none';
+    document.getElementById('docProgressBar').style.width = '0%';
+    document.getElementById('docProgressPct').textContent = '0%';
+    const zone = document.getElementById('docDropZone');
+    zone.style.borderColor = 'rgba(61,133,198,0.25)';
+    zone.style.background = 'rgba(61,133,198,0.03)';
+
+  } catch(e) {
+    toast('Upload failed — ' + e.message, true);
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-save" style="margin-right:8px;"></i>Upload Document';
+  }
+};
+
+async function loadDocsTable() {
+  const snap = await getDocs(query(collection(db,'documents')));
+  const el = document.getElementById('docsTable');
+  if (snap.empty) { el.innerHTML = '<div class="empty"><i class="fas fa-folder"></i><p>No documents yet.</p></div>'; return; }
+  el.innerHTML = `<div class="table-wrap"><table class="dt"><thead><tr><th>Name</th><th>Type</th><th>Date</th><th>Link</th><th>Action</th></tr></thead><tbody>
+    ${snap.docs.map(d => { 
+      const f = d.data(); 
+      return `<tr>
+        <td style="font-weight:600;color:#fff;">${f.name||'—'}</td>
+        <td>${(f.type||'—').toUpperCase()}</td>
+        <td>${f.uploadDate||'—'}</td>
+        <td><a href="${f.url}" target="_blank" class="btn outline sm"><i class="fas fa-external-link-alt"></i> Open</a></td>
+        <td><button class="btn red sm" onclick="confirmDelete('${d.id}','documents','${(f.name||'this document').replace(/'/g,"\\'")}')"><i class="fas fa-trash-alt"></i> Delete</button></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table></div>`;
+}
   // ── MESSAGES ──
   function loadMessages() {
     const thread = document.getElementById('adminMsgThread');
@@ -954,8 +1265,212 @@
       else setAdminBadge('adminMsgBadge', 0);
     });
   };
+window.confirmDelete = function(id, collectionName, label) {
+  document.getElementById('deleteModalMsg').textContent = `"${label}" will be permanently deleted. This cannot be undone.`;
+  document.getElementById('deleteModal').style.display = 'flex';
+  document.getElementById('deleteConfirmBtn').onclick = () => deleteItem(id, collectionName);
+};
 
+window.closeDeleteModal = function() {
+  document.getElementById('deleteModal').style.display = 'none';
+};
+
+async function deleteItem(id, collectionName) {
+  await deleteDoc(doc(db, collectionName, id));
+  closeDeleteModal();
+  toast('Deleted successfully');
+  if (collectionName === 'quotes')     loadQuotesTable();
+  if (collectionName === 'invoices')   loadInvoicesTable();
+  if (collectionName === 'photos')     loadPhotosTable();
+  if (collectionName === 'documents')  loadDocsTable();
+}
+let editingProjectId = null;
+
+window.editProject = async function(id) {
+  const snap = await getDoc(doc(db,'projects',id));
+  if (!snap.exists()) { toast('Project not found', true); return; }
+  const p = snap.data();
+
+  editingProjectId = id;
+
+  document.getElementById('projTitle').value    = p.title    || '';
+  document.getElementById('projLocation').value = p.location || '';
+  document.getElementById('projStatus').value   = p.status   || 'pending';
+  document.getElementById('projStart').value    = p.startDate|| '';
+  document.getElementById('projPhase').value    = p.phase    || '';
+  document.getElementById('projProgress').value = p.progress || 0;
+  document.getElementById('progVal').textContent = p.progress || 0;
+  document.getElementById('progBar').style.width = (p.progress || 0) + '%';
+
+  // Switch form to edit mode
+  document.getElementById('projFormTitle').innerHTML  = '<i class="fas fa-pen-to-square"></i> Edit Project';
+  document.getElementById('projSaveBtn').innerHTML    = '<i class="fas fa-save"></i> Update Project';
+  document.getElementById('projCancelBtn').style.display = 'inline-flex';
+
+  // Scroll to form
+  document.getElementById('projFormCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+window.cancelEditProject = function() {
+  editingProjectId = null;
+  document.getElementById('projTitle').value    = '';
+  document.getElementById('projLocation').value = '';
+  document.getElementById('projStatus').value   = 'pending';
+  document.getElementById('projStart').value    = '';
+  document.getElementById('projPhase').value    = '';
+  document.getElementById('projProgress').value = 0;
+  document.getElementById('progVal').textContent = 0;
+  document.getElementById('progBar').style.width = '0%';
+
+  document.getElementById('projFormTitle').innerHTML     = '<i class="fas fa-plus-circle"></i> New / Update Project';
+  document.getElementById('projSaveBtn').innerHTML       = '<i class="fas fa-save"></i> Save Project';
+  document.getElementById('projCancelBtn').style.display = 'none';
+};
+const projectPhotoFiles = {};
+
+window.toggleProjectPhotos = function(projectId, uid, title) {
+  const row = document.getElementById('photos-row-' + projectId);
+  const isOpen = row.style.display !== 'none';
+  
+  // Close all other open rows first
+  document.querySelectorAll('.project-photos-row').forEach(r => r.style.display = 'none');
+  
+  if (!isOpen) {
+    row.style.display = 'table-row';
+    loadProjectPhotosGrid(projectId);
+  }
+};
+
+window.handleProjectPhotoSelect = function(event, projectId) {
+  const file = event.target.files[0];
+  if (!file) return;
+  projectPhotoFiles[projectId] = file;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const preview = document.getElementById('proj-photo-preview-' + projectId);
+    const content = document.getElementById('proj-photo-drop-content-' + projectId);
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    content.style.display = 'none';
+  };
+  reader.readAsDataURL(file);
+
+  const zone = document.getElementById('proj-photo-zone-' + projectId);
+  zone.classList.add('active');
+};
+
+window.uploadProjectPhoto = async function(projectId, uid) {
+  const file    = projectPhotoFiles[projectId];
+  const caption = document.getElementById('proj-photo-caption-' + projectId).value.trim();
+
+  if (!file)  { toast('Please choose a photo first', true); return; }
+  if (!uid)   { toast('This project has no client UID — select client first', true); return; }
+
+  const btn = document.getElementById('proj-photo-btn-' + projectId);
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+  const progressEl = document.getElementById('proj-photo-progress-' + projectId);
+  progressEl.style.display = 'block';
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('upload_preset', 'primeline_docs');
+    formData.append('folder', 'primeline/photos');
+
+    const xhr = new XMLHttpRequest();
+
+    xhr.upload.onprogress = e => {
+      if (e.lengthComputable) {
+        const pct = Math.round((e.loaded / e.total) * 100);
+        document.getElementById('proj-photo-bar-' + projectId).style.width = pct + '%';
+        document.getElementById('proj-photo-pct-' + projectId).textContent = pct + '%';
+      }
+    };
+
+    const url = await new Promise((resolve, reject) => {
+      xhr.open('POST', 'https://api.cloudinary.com/v1_1/dz9xhjakt/image/upload');
+      xhr.onload = () => {
+        const res = JSON.parse(xhr.responseText);
+        if (res.secure_url) resolve(res.secure_url);
+        else reject(new Error(res.error?.message || 'Upload failed'));
+      };
+      xhr.onerror = () => reject(new Error('Network error'));
+      xhr.send(formData);
+    });
+
+    const date = new Date().toLocaleDateString('en-KE', { day:'numeric', month:'short', year:'numeric' });
+    await addDoc(collection(db,'photos'), {
+      uid,
+      projectId,
+      url,
+      caption,
+      uploadDate: date,
+      createdAt: serverTimestamp()
+    });
+
+    toast('Photo uploaded successfully');
+    loadProjectPhotosGrid(projectId);
+
+    // Reset upload area
+    delete projectPhotoFiles[projectId];
+    document.getElementById('proj-photo-caption-' + projectId).value = '';
+    document.getElementById('proj-photo-input-' + projectId).value = '';
+    document.getElementById('proj-photo-preview-' + projectId).style.display = 'none';
+    document.getElementById('proj-photo-drop-content-' + projectId).style.display = 'block';
+    document.getElementById('proj-photo-zone-' + projectId).classList.remove('active');
+    progressEl.style.display = 'none';
+    document.getElementById('proj-photo-bar-' + projectId).style.width = '0%';
+    document.getElementById('proj-photo-pct-' + projectId).textContent = '0%';
+
+  } catch(e) {
+    toast('Upload failed — ' + e.message, true);
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-upload"></i> Upload Photo';
+  }
+};
+
+async function loadProjectPhotosGrid(projectId) {
+  const grid = document.getElementById('proj-photos-grid-' + projectId);
+  grid.innerHTML = '<div class="spinner"></div>';
+  const snap = await getDocs(query(collection(db,'photos'), where('projectId','==',projectId)));
+  if (snap.empty) {
+    grid.innerHTML = '<div class="empty"><i class="fas fa-images"></i><p>No photos uploaded for this project yet.</p></div>';
+    return;
+  }
+  const sorted = snap.docs.sort((a,b) => (b.data().createdAt?.seconds||0) - (a.data().createdAt?.seconds||0));
+  grid.innerHTML = sorted.map(d => {
+    const p = d.data();
+    return `
+      <div class="proj-photo-thumb">
+        <img src="${p.url}" alt="${p.caption||''}" onerror="this.parentElement.style.display='none'">
+        <div class="proj-photo-caption">${p.caption||'No caption'}</div>
+        <div class="proj-photo-date">${p.uploadDate||''}</div>
+        <button class="btn red sm proj-photo-delete" onclick="confirmDelete('${d.id}','photos','${(p.caption||'this photo').replace(/'/g,"\\'")}')">
+          <i class="fas fa-trash-alt"></i>
+        </button>
+      </div>`;
+  }).join('');
+}
 </script>
+<!-- DELETE CONFIRM MODAL -->
+<div id="deleteModal" style="display:none; position:fixed; inset:0; background:rgba(4,14,26,0.82); z-index:9998; align-items:center; justify-content:center;">
+  <div style="background:#0b1c2e; border:1px solid rgba(239,68,68,0.25); border-radius:18px; padding:36px 32px; max-width:380px; width:90%; box-shadow:0 20px 60px rgba(4,14,26,0.8); position:relative; animation:slideUp 0.25s cubic-bezier(0.34,1.56,0.64,1);">
+    <div style="text-align:center; margin-bottom:22px;">
+      <div style="width:54px;height:54px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:1.3rem;">🗑️</div>
+      <h3 style="color:#fff;font-size:1.05rem;font-weight:800;margin-bottom:8px;">Delete Project?</h3>
+      <p style="color:rgba(143,168,196,0.6);font-size:0.84rem;line-height:1.6;" id="deleteModalMsg">This action cannot be undone.</p>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button onclick="closeDeleteModal()" style="flex:1;padding:12px;background:rgba(61,133,198,0.08);border:1px solid rgba(61,133,198,0.18);border-radius:50px;color:rgba(143,168,196,0.8);font-weight:700;font-size:0.85rem;cursor:pointer;">Cancel</button>
+      <button id="deleteConfirmBtn" style="flex:1;padding:12px;background:linear-gradient(135deg,#ef4444,#b91c1c);border:none;border-radius:50px;color:#fff;font-weight:800;font-size:0.85rem;cursor:pointer;box-shadow:0 4px 16px rgba(239,68,68,0.3);">Yes, Delete</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
